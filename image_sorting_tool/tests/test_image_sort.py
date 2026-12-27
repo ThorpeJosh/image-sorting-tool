@@ -3,6 +3,7 @@
 import os
 import shutil
 from collections.abc import Generator
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -106,6 +107,38 @@ def test_sort_images(test_setup, test_extensions, expected_sort) -> None:
 
     # Check sorted images where sorted correctly
     assert set(sorted_list) == set(sorted_gt)
+
+
+@pytest.mark.parametrize("select_before_analysis", [True, False])
+def test_sort_by_day(test_setup, select_before_analysis) -> None:
+    """Split consecutive days and keep unsorted files outside the date folders."""
+    tmp_src, tmp_dst, sorter = test_setup
+    for asset in MIXED_TEST_ASSETS:
+        shutil.copy2(asset, tmp_src)
+
+    sorter.ext_to_sort = JPEG_EXTENSIONS + [".png", ".mp4", ".gif"]
+    sorter.copy_unsorted = True
+    sorter.set_sort_by_day(select_before_analysis)
+    sorter.find_images()
+    sorter.set_sort_by_day(True)
+    sorter.run_parallel_sorting()
+
+    output = Path(tmp_dst)
+    assert {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()} == {
+        "2000/01/01/20000101_010101.jpg",
+        "2013/04/07/20130407_132135.JPG",
+        "2013/04/08/20130408_131738.JPG",
+        "2017/05/12/20170512_184655.png",
+        "2018/03/05/20180305_093556.gif",
+        "2018/09/30/20180930_165600.mp4",
+        "failed_to_sort/no_exif.jpg",
+        "other_files/text.txt",
+    }
+
+    sorter.set_sort_by_day(False)
+    for index in sorter.sort_list:
+        media = sorter.files_list[index]
+        assert Path(media.destination_relative_path).as_posix() == media.datetime.strftime("%Y/%m")
 
 
 @pytest.mark.parametrize(
