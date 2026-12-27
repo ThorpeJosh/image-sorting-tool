@@ -27,7 +27,7 @@ class File:
         self.filename = os.path.split(fullpath)[1]
         self.extension = os.path.splitext(fullpath)[1]
         self.datetime = None
-        self.destination_relative_path = None  # Relative path such as '<month>/<day>' or 'faild_to_sort'
+        self.destination_relative_path = None  # Relative path such as 'yyyy/mm/dd' or 'failed_to_sort'
         self.sorted_filename = None
         self.duplicate_idx = None
         self.sort_flag = False  # only sort this file if True
@@ -38,6 +38,13 @@ class File:
             f"File('{self.fullpath}','{self.filename}','{self.extension}', {self.datetime}, "
             f"'{self.destination_relative_path}', '{self.sorted_filename}', {self.duplicate_idx})"
         )
+
+    def generate_date_folder(self, sort_by_day: bool) -> None:
+        """Set the destination folder for a file with a known date taken."""
+        folder = os.path.join(f"{self.datetime.year:04d}", f"{self.datetime.month:02d}")
+        if sort_by_day:
+            folder = os.path.join(folder, f"{self.datetime.day:02d}")
+        self.destination_relative_path = folder
 
     def generate_output_filename(self, sort_filename: bool) -> None:
         """Generate the output filename.
@@ -83,9 +90,17 @@ class ImageSort:
         self.failed_list = []  # Index positions of self.files_list
         self.duplicates_list = []  # Index positions of self.files_list
         self.ext_to_sort = []
+        self._sort_by_day = False
         self.rename_duplicates = False
         self.copy_unsorted = False
         self.sorting_complete = False
+
+    def set_sort_by_day(self, enabled: bool) -> None:
+        """Switch folder layouts without rescanning files already analysed."""
+        if enabled != self._sort_by_day:
+            self._sort_by_day = enabled
+            for index in self.sort_list:
+                self.files_list[index].generate_date_folder(enabled)
 
     def find_images(self) -> None:
         """The image finding function.
@@ -124,10 +139,7 @@ class ImageSort:
             if input_file.datetime and requested_sort:
                 duplicate_hashmap[input_file.datetime] = duplicate_hashmap.get(input_file.datetime, 0) + 1
                 input_file.generate_output_filename(sort_filename=True)
-                input_file.destination_relative_path = os.path.join(
-                    str(input_file.datetime.year).zfill(4),
-                    str(input_file.datetime.month).zfill(2),
-                )
+                input_file.generate_date_folder(self._sort_by_day)
                 self.sort_list.append(index)
                 input_file.sort_flag = True
             elif (not input_file.datetime) and requested_sort:

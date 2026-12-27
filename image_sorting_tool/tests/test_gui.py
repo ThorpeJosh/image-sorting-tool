@@ -76,3 +76,18 @@ def test_enable_buttons(gui_app) -> None:
     gui_app.find_flag = True
     gui_app.enable_buttons()
     assert str(gui_app.start_button["state"]) == "normal"
+
+
+def test_sort_by_day(gui_app, tmp_path) -> None:
+    """Use the selected folder layout at Start, even if changed after analysis."""
+    source = tmp_path / "src"
+    source.mkdir()
+    gui_app.source_dir_var.set(str(source))
+    gui_app.destination_dir_var.set(str(tmp_path))
+
+    with patch("image_sorting_tool.gui.ImageSort"), patch.object(gui_app, "after"):
+        gui_app._find_images()
+        gui_app.sorting_tool.set_sort_by_day.assert_called_once_with(False)
+        gui_app.sort_by_day.set(True)
+        gui_app.sort_images()
+        gui_app.sorting_tool.set_sort_by_day.assert_called_with(True)

@@ -23,6 +23,10 @@ The default output structure is year and month folders. For example:
 &ensp;&ensp;&ensp;&ensp;└── 03/<br>
 &ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;└── 20200301_110330.jpg<br>
 
+To group photos and videos by day, tick **Sort by day** under **Extra Options** before clicking **Start**.
+For example, photos taken on 12 and 19 July 2019 will go into `2019/07/12/` and `2019/07/19/` respectively.
+Filenames stay the same in both layouts.
+
 Files that cannot have the date-taken extracted (missing EXIF or bad filenames) will be copied to a 'failed_to_sort' folder in the root directory of the above structure without any renaming. These files are commonly ones downloaded from the internet or shared through social media.
 
 If your source folder has other files such as binaries, documents, audio recordings, or music, you can choose if you want to ignore them or copy them to an 'other_files' folder with the 'Copy all other files' option.

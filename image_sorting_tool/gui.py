@@ -33,6 +33,7 @@ class GUI(tk.Tk):
         self.png_sort = tk.IntVar()
         self.gif_sort = tk.IntVar()
         self.mp4_sort = tk.IntVar()
+        self.sort_by_day = tk.BooleanVar()
         self.rename_duplicates = tk.IntVar()
         self.copy_other_files = tk.IntVar()
         self.textbox_width = 100
@@ -79,9 +80,9 @@ class GUI(tk.Tk):
         description_message = tk.Message(self, text=description_message_text, width=700)
         description_message.grid(column=0, row=description_row, columnspan=no_col, pady=0)
         structure_text = (
-            "The 'Output Folder' structure follows 'yyyy/mm/yyyymmdd_HHMMSS.jpg', for example:\n"
+            "Default 'Output Folder' structure (yyyy/mm/yyyymmdd_HHMMSS.jpg):\n"
             "    ├── 2019\n"
-            "       └── 12\n"
+            "       └── 10\n"
             "          ├── 20191011_180520.jpg\n"
             "          └── 20191029_204731.png\n"
             "    └── 2020\n"
@@ -136,6 +137,13 @@ class GUI(tk.Tk):
         # Extra options frame
         extra_options_frame = ttk.LabelFrame(self, text="Extra Options:")
         extra_options_frame.grid(column=1, row=extra_options_row, sticky="EW")
+
+        day_checkbox = ttk.Checkbutton(
+            extra_options_frame,
+            text="Sort by day (yyyy/mm/dd), e.g. 2019/10/11/20191011_180520.jpg",
+            variable=self.sort_by_day,
+        )
+        day_checkbox.pack(anchor="w")
 
         # Checkbox for renaming duplicate files
         duplicate_checkbox_text = (
@@ -237,6 +245,7 @@ class GUI(tk.Tk):
         """Run the image finding function from the image sorting tool."""
         self.sorting_tool = ImageSort(self.source_dir_var.get(), self.destination_dir_var.get(), self.scroll)
         self.sorting_tool.ext_to_sort = self.ext_to_sort
+        self.sorting_tool.set_sort_by_day(self.sort_by_day.get())
         if self.copy_other_files.get():
             logger.info("Copy 'other files' has been selected")
             self.sorting_tool.copy_unsorted = True
@@ -253,6 +262,7 @@ class GUI(tk.Tk):
         logger.debug("Sorting has been called from GUI")
         if self.assert_paths_are_valid():
             self.sorting_tool.destination_dir = self.destination_dir_var.get()
+            self.sorting_tool.set_sort_by_day(self.sort_by_day.get())
             self.start_button.config(text="Processing", state="disabled")
             self.find_button.config(state="disabled")
             self.after(100, self._sort_images)
