@@ -79,16 +79,16 @@ class GUI(tk.Tk):
         description_message = tk.Message(self, text=description_message_text, width=700)
         description_message.grid(column=0, row=description_row, columnspan=no_col, pady=0)
         structure_text = (
-            "The 'Output Folder' structure follows 'yyyy/mm/yyyymmdd_HHMMSS.jpg', for example:\n"
+            "Sorted images start with IMG_ and videos with VID_, for example:\n"
             "    ├── 2019\n"
-            "       └── 12\n"
-            "          ├── 20191011_180520.jpg\n"
-            "          └── 20191029_204731.png\n"
+            "       └── 10\n"
+            "          ├── IMG_20191011_180520.jpg\n"
+            "          └── IMG_20191029_204731.png\n"
             "    └── 2020\n"
             "       ├── 01\n"
-            "          └── 20200114_135312.mp4\n"
+            "          └── VID_20200114_135312.mp4\n"
             "       └── 03\n"
-            "          └── 20200301_110330.jpg"
+            "          └── IMG_20200301_110330.jpg"
         )
         sample_structure_message = tk.Message(self, text=structure_text, width=500)
         sample_structure_message.grid(column=0, row=sample_structure_row, columnspan=no_col, pady=5)

@@ -3,6 +3,7 @@
 import os
 import shutil
 from collections.abc import Generator
+from datetime import datetime
 from unittest.mock import MagicMock
 
 import pytest
@@ -45,6 +46,21 @@ def test_file_repr() -> None:
     assert repr(file_obj).startswith("File(")
 
 
+@pytest.mark.parametrize(
+    "source,expected",
+    [
+        ("photo.JPG", "IMG_20240102_030405.JPG"),
+        ("clip.MP4", "VID_20240102_030405.MP4"),
+    ],
+)
+def test_media_prefix(source, expected) -> None:
+    """Choose the prefix case-insensitively without changing the extension."""
+    file_obj = File(source)
+    file_obj.datetime = datetime(2024, 1, 2, 3, 4, 5)
+    file_obj.generate_output_filename(sort_filename=True)
+    assert file_obj.sorted_filename == expected
+
+
 def test_get_datetime_exception() -> None:
     """Test exception handling when extracting datetime fails entirely."""
     file_obj = File("bad_file_no_year_or_exif.jpg")
@@ -59,24 +75,24 @@ def test_get_datetime_exception() -> None:
             JPEG_EXTENSIONS,
             [
                 "failed_to_sort/no_exif.jpg",
-                "2000/01/20000101_010101.jpg",
-                "2013/04/20130407_132135.JPG",
-                "2013/04/20130408_131738.JPG",
+                "2000/01/IMG_20000101_010101.jpg",
+                "2013/04/IMG_20130407_132135.JPG",
+                "2013/04/IMG_20130408_131738.JPG",
             ],
         ),
-        ([".png"], ["2017/05/20170512_184655.png"]),
-        ([".mp4"], ["2018/09/20180930_165600.mp4"]),
-        ([".gif"], ["2018/03/20180305_093556.gif"]),
+        ([".png"], ["2017/05/IMG_20170512_184655.png"]),
+        ([".mp4"], ["2018/09/VID_20180930_165600.mp4"]),
+        ([".gif"], ["2018/03/IMG_20180305_093556.gif"]),
         (
             JPEG_EXTENSIONS + [".png", ".mp4", ".gif"],
             [
                 "failed_to_sort/no_exif.jpg",
-                "2013/04/20130407_132135.JPG",
-                "2013/04/20130408_131738.JPG",
-                "2000/01/20000101_010101.jpg",
-                "2018/03/20180305_093556.gif",
-                "2018/09/20180930_165600.mp4",
-                "2017/05/20170512_184655.png",
+                "2013/04/IMG_20130407_132135.JPG",
+                "2013/04/IMG_20130408_131738.JPG",
+                "2000/01/IMG_20000101_010101.jpg",
+                "2018/03/IMG_20180305_093556.gif",
+                "2018/09/VID_20180930_165600.mp4",
+                "2017/05/IMG_20170512_184655.png",
             ],
         ),
     ],
@@ -149,9 +165,9 @@ def test_find_other_files(test_setup, test_extensions) -> None:
             JPEG_EXTENSIONS,
             [
                 "failed_to_sort/no_exif.jpg",
-                "2000/01/20000101_010101.jpg",
-                "2013/04/20130407_132135.JPG",
-                "2013/04/20130408_131738.JPG",
+                "2000/01/IMG_20000101_010101.jpg",
+                "2013/04/IMG_20130407_132135.JPG",
+                "2013/04/IMG_20130408_131738.JPG",
                 "other_files/text.txt",
                 "other_files/Screenshot 2017-05-12 18.46.55.png",
                 "other_files/20180930_165600.mp4",
@@ -165,7 +181,7 @@ def test_find_other_files(test_setup, test_extensions) -> None:
                 "other_files/no_exif20000101-010101.jpg",
                 "other_files/pass_0.JPG",
                 "other_files/pass_1.JPG",
-                "2017/05/20170512_184655.png",
+                "2017/05/IMG_20170512_184655.png",
                 "other_files/text.txt",
                 "other_files/20180930_165600.mp4",
                 "other_files/Animated_2018-0305_093556.gif",
@@ -180,7 +196,7 @@ def test_find_other_files(test_setup, test_extensions) -> None:
                 "other_files/pass_1.JPG",
                 "other_files/Screenshot 2017-05-12 18.46.55.png",
                 "other_files/text.txt",
-                "2018/09/20180930_165600.mp4",
+                "2018/09/VID_20180930_165600.mp4",
                 "other_files/Animated_2018-0305_093556.gif",
             ],
         ),
@@ -194,20 +210,20 @@ def test_find_other_files(test_setup, test_extensions) -> None:
                 "other_files/Screenshot 2017-05-12 18.46.55.png",
                 "other_files/text.txt",
                 "other_files/20180930_165600.mp4",
-                "2018/03/20180305_093556.gif",
+                "2018/03/IMG_20180305_093556.gif",
             ],
         ),
         (
             JPEG_EXTENSIONS + [".png", ".mp4", ".gif"],
             [
                 "failed_to_sort/no_exif.jpg",
-                "2013/04/20130407_132135.JPG",
-                "2013/04/20130408_131738.JPG",
-                "2000/01/20000101_010101.jpg",
-                "2018/03/20180305_093556.gif",
-                "2018/09/20180930_165600.mp4",
+                "2013/04/IMG_20130407_132135.JPG",
+                "2013/04/IMG_20130408_131738.JPG",
+                "2000/01/IMG_20000101_010101.jpg",
+                "2018/03/IMG_20180305_093556.gif",
+                "2018/09/VID_20180930_165600.mp4",
                 "other_files/text.txt",
-                "2017/05/20170512_184655.png",
+                "2017/05/IMG_20170512_184655.png",
             ],
         ),
         (  # No extensions to sort
@@ -263,15 +279,15 @@ def test_copy_images(test_setup, test_extensions, expected_result) -> None:
         (  # Test burst shot images are renamed correctly
             JPEG_EXTENSIONS,
             [
-                "2013/04/20130408_131738_001.jpeg",
-                "2013/04/20130408_131738_002.jpeg",
-                "2013/04/20130408_131738_003.jpeg",
-                "2013/04/20130408_131738_004.jpeg",
-                "2013/04/20130408_131738_005.jpeg",
-                "2013/04/20130408_131738_006.jpeg",
-                "2013/04/20130408_131738_007.jpeg",
-                "2013/04/20130408_131738_008.jpeg",
-                "2013/04/20130408_131738_009.jpeg",
+                "2013/04/IMG_20130408_131738_001.jpeg",
+                "2013/04/IMG_20130408_131738_002.jpeg",
+                "2013/04/IMG_20130408_131738_003.jpeg",
+                "2013/04/IMG_20130408_131738_004.jpeg",
+                "2013/04/IMG_20130408_131738_005.jpeg",
+                "2013/04/IMG_20130408_131738_006.jpeg",
+                "2013/04/IMG_20130408_131738_007.jpeg",
+                "2013/04/IMG_20130408_131738_008.jpeg",
+                "2013/04/IMG_20130408_131738_009.jpeg",
             ],
             BURST_TEST_ASSETS,
         ),
@@ -279,12 +295,12 @@ def test_copy_images(test_setup, test_extensions, expected_result) -> None:
             JPEG_EXTENSIONS + [".png", ".mp4", ".gif"],
             [
                 "failed_to_sort/no_exif.jpg",
-                "2013/04/20130407_132135.JPG",
-                "2013/04/20130408_131738.JPG",
-                "2000/01/20000101_010101.jpg",
-                "2018/03/20180305_093556.gif",
-                "2018/09/20180930_165600.mp4",
-                "2017/05/20170512_184655.png",
+                "2013/04/IMG_20130407_132135.JPG",
+                "2013/04/IMG_20130408_131738.JPG",
+                "2000/01/IMG_20000101_010101.jpg",
+                "2018/03/IMG_20180305_093556.gif",
+                "2018/09/VID_20180930_165600.mp4",
+                "2017/05/IMG_20170512_184655.png",
             ],
             MIXED_TEST_ASSETS,
         ),

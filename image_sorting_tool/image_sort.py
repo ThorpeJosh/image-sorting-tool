@@ -46,11 +46,8 @@ class File:
             sort_filename: if filename should be modified to the sorting structure or not
         """
         if sort_filename:
-            self.sorted_filename = (
-                f"{self.datetime.year:0>4}{self.datetime.month:0>2}{self.datetime.day:0>2}"
-                f"_{self.datetime.hour:0>2}{self.datetime.minute:0>2}{self.datetime.second:0>2}"
-                f"{self.extension}"
-            )
+            prefix = "VID" if self.extension.lower() == ".mp4" else "IMG"
+            self.sorted_filename = f"{prefix}_{self.datetime:%Y%m%d_%H%M%S}{self.extension}"
         else:
             self.sorted_filename = self.filename
 
